@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+@theme {
+  --color-app-bg: #101214;
+  --color-app-panel: #191d20;
+  --color-app-line: #343d43;
+  --color-app-text: #edf2f4;
+  --color-app-muted: #9aa7af;
+  --color-app-accent: #24b47e;
+}
+
+:root {
+  color-scheme: dark;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  background: var(--color-app-bg);
+  color: var(--color-app-text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  min-height: 100vh;
+}
+
+input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  gap: 12px;
+  overflow: hidden;
+  background: var(--color-app-bg);
+  padding: 12px;
+}
+
+.file-button,
+.control-button {
+  height: 38px;
+  cursor: pointer;
+  border: 1px solid var(--color-app-line);
+  border-radius: 6px;
+  background: #262d31;
+  padding: 0 14px;
+  color: var(--color-app-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 36px;
+}
+
+.file-button:hover,
+.control-button:hover:not(:disabled) {
+  border-color: var(--color-app-accent);
+}
+
+.control-button:disabled {
+  cursor: not-allowed;
+  color: #65727a;
+}
+
+.timeline-wrap {
+  position: relative;
+  min-width: 0;
+  padding-top: 12px;
+}
+
+.anchor-track {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 18px;
+  pointer-events: none;
+}
+
+.anchor-marker {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  appearance: none;
+  cursor: pointer;
+  pointer-events: auto;
+  border: 0;
+  border-right: 6px solid transparent;
+  border-bottom: 10px solid #3edb9b;
+  border-left: 6px solid transparent;
+  background: transparent;
+  padding: 0;
+  transform: translateX(-6px);
+}
+
+.anchor-marker.required-anchor {
+  border-bottom-color: #ffffff;
+}
+
+.anchor-marker.selected-anchor {
+  z-index: 2;
+  border-right-width: 8px;
+  border-bottom-width: 13px;
+  border-bottom-color: #f7d154;
+  border-left-width: 8px;
+  filter: drop-shadow(0 0 4px rgb(247 209 84 / 55%));
+  transform: translateX(-8px);
+}
+
+.crop-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  appearance: none;
+  cursor: ew-resize;
+  touch-action: none;
+  border: 2px solid #3edb9b;
+  background: rgb(36 180 126 / 10%);
+  box-shadow:
+    0 0 0 9999px rgb(0 0 0 / 30%),
+    inset 0 0 0 1px rgb(255 255 255 / 70%);
+  padding: 0;
+}
+
+.crop-frame::before,
+.crop-frame::after {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 52px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 82%);
+  content: "";
+  transform: translateY(-50%);
+}
+
+.crop-frame::before {
+  left: 10px;
+}
+
+.crop-frame::after {
+  right: 10px;
+}
