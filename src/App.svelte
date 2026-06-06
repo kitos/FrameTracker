@@ -428,7 +428,7 @@
     }
 
     exportMessage = "Loading FFmpeg WASM...";
-    const [{ FFmpeg }, { fetchFile: fetchFileImport }] = await Promise.all([
+    const [{ FFmpeg }, { fetchFile: fetchFileImport, toBlobURL }] = await Promise.all([
       import("@ffmpeg/ffmpeg"),
       import("@ffmpeg/util"),
     ]);
@@ -444,8 +444,8 @@
       }
     });
     await ffmpeg.load({
-      coreURL: "/ffmpeg/ffmpeg-core.js",
-      wasmURL: "/ffmpeg/ffmpeg-core.wasm",
+      coreURL: await toBlobURL("/ffmpeg/ffmpeg-core.js", "text/javascript"),
+      wasmURL: await toBlobURL("/ffmpeg/ffmpeg-core.wasm", "application/wasm"),
     });
 
     ffmpegInstance = ffmpeg;
