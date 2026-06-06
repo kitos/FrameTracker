@@ -12,7 +12,6 @@
   const ANCHOR_TIME_TOLERANCE = 0.05;
   const EXPORT_WIDTH = 1080;
   const EXPORT_HEIGHT = 1920;
-  const FFMPEG_CORE_VERSION = "0.12.9";
 
   let viewerElement;
   let videoStageElement;
@@ -429,13 +428,12 @@
     }
 
     exportMessage = "Loading FFmpeg WASM...";
-    const [{ FFmpeg }, { fetchFile: fetchFileImport, toBlobURL }] = await Promise.all([
+    const [{ FFmpeg }, { fetchFile: fetchFileImport }] = await Promise.all([
       import("@ffmpeg/ffmpeg"),
       import("@ffmpeg/util"),
     ]);
     fetchFile = fetchFileImport;
 
-    const baseURL = `https://unpkg.com/@ffmpeg/core@${FFMPEG_CORE_VERSION}/dist/umd`;
     const ffmpeg = new FFmpeg();
     ffmpeg.on("progress", ({ progress }) => {
       exportProgress = clamp(progress || 0, 0, 1);
@@ -446,8 +444,8 @@
       }
     });
     await ffmpeg.load({
-      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
-      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
+      coreURL: "/ffmpeg/ffmpeg-core.js",
+      wasmURL: "/ffmpeg/ffmpeg-core.wasm",
     });
 
     ffmpegInstance = ffmpeg;
