@@ -66,6 +66,13 @@ input[type="file"] {
   line-height: 36px;
 }
 
+.icon-button {
+  display: inline-grid;
+  width: 38px;
+  place-items: center;
+  padding: 0;
+}
+
 .file-button:hover,
 .control-button:hover:not(:disabled) {
   border-color: var(--color-app-accent);

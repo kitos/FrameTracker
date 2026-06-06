@@ -1,4 +1,11 @@
 <script>
+  import {
+    Download,
+    Pause,
+    Play,
+    Plus,
+    Trash2,
+  } from "@lucide/svelte";
   import { onMount } from "svelte";
 
   const PORTRAIT_RATIO = 9 / 16;
@@ -595,30 +602,57 @@
     aria-label="Timeline controls"
   >
     <div
-      class="grid grid-cols-[90px_120px_140px_120px_minmax(0,1fr)] items-center gap-2.5 max-[760px]:grid-cols-1"
+      class="grid grid-cols-[38px_38px_38px_38px_minmax(0,1fr)] items-center gap-2 max-[760px]:grid-cols-[repeat(4,38px)]"
     >
-      <button class="control-button" type="button" disabled={!videoUrl || isExporting} onclick={togglePlayback}>
-        {isPlaying ? "Pause" : "Play"}
-      </button>
-
-      <button class="control-button" type="button" disabled={!videoUrl || isExporting} onclick={addAnchor}>
-        Add anchor
+      <button
+        class="control-button icon-button"
+        type="button"
+        disabled={!videoUrl || isExporting}
+        aria-label={isPlaying ? "Pause" : "Play"}
+        title={isPlaying ? "Pause" : "Play"}
+        onclick={togglePlayback}
+      >
+        {#if isPlaying}
+          <Pause size={18} strokeWidth={2.2} aria-hidden="true" />
+        {:else}
+          <Play size={18} strokeWidth={2.2} aria-hidden="true" />
+        {/if}
       </button>
 
       <button
-        class="control-button"
+        class="control-button icon-button"
+        type="button"
+        disabled={!videoUrl || isExporting}
+        aria-label="Add anchor"
+        title="Add anchor"
+        onclick={addAnchor}
+      >
+        <Plus size={19} strokeWidth={2.2} aria-hidden="true" />
+      </button>
+
+      <button
+        class="control-button icon-button"
         type="button"
         disabled={!canRemoveSelectedAnchor || isExporting}
+        aria-label="Remove selected anchor"
+        title="Remove selected anchor"
         onclick={removeSelectedAnchor}
       >
-        Remove anchor
+        <Trash2 size={17} strokeWidth={2.2} aria-hidden="true" />
       </button>
 
-      <button class="control-button" type="button" disabled={!videoUrl || isExporting} onclick={exportVideo}>
-        {isExporting ? "Exporting" : "Export MP4"}
+      <button
+        class="control-button icon-button"
+        type="button"
+        disabled={!videoUrl || isExporting}
+        aria-label={isExporting ? "Exporting MP4" : "Export MP4"}
+        title={isExporting ? "Exporting MP4" : "Export MP4"}
+        onclick={exportVideo}
+      >
+        <Download size={18} strokeWidth={2.2} aria-hidden="true" />
       </button>
 
-      <div class="timeline-wrap">
+      <div class="timeline-wrap max-[760px]:col-span-4">
         <input
           class="w-full accent-app-accent"
           type="range"
