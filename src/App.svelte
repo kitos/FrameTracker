@@ -15,6 +15,7 @@
 
   let viewerElement;
   let videoStageElement;
+  let timelineElement;
   let videoElement;
   let sourceVideoFile = null;
   let videoUrl = "";
@@ -30,6 +31,7 @@
   let cropProgress = 0.5;
   let cropDragOffset = 0;
   let isDraggingCrop = false;
+  let isScrubbingTimeline = false;
   let anchors = [];
   let selectedAnchorId = null;
   let playbackFrameRequest = null;
@@ -76,6 +78,8 @@
   $: sourceCropX = cropProgressToSourceX(cropProgress);
   $: selectedAnchor = anchors.find((anchor) => anchor.id === selectedAnchorId) || null;
   $: canRemoveSelectedAnchor = Boolean(selectedAnchor && selectedAnchor.type === "manual");
+  $: timelineProgress = duration ? clamp(currentTime / duration, 0, 1) : 0;
+  $: timelineFillStyle = `width: ${timelineProgress * 100}%;`;
 
   onMount(() => {
     if (!viewerElement) return;
@@ -128,10 +132,65 @@
     applyCropFromAnchors(currentTime);
   }
 
-  function handleScrub(event) {
-    const nextTime = Number(event.currentTarget.value);
+  function handleTimelinePointerDown(event) {
+    if (!videoUrl || isExporting || !duration || !timelineElement) return;
+    if (event.button !== undefined && event.button !== 0) return;
+    if (event.target.closest(".anchor-marker")) return;
+
+    if (videoElement && !videoElement.paused) {
+      videoElement.pause();
+    }
+
+    isScrubbingTimeline = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    seekFromTimelinePointer(event);
+    event.preventDefault();
+  }
+
+  function handleTimelinePointerMove(event) {
+    if (!isScrubbingTimeline) return;
+
+    seekFromTimelinePointer(event);
+    event.preventDefault();
+  }
+
+  function handleTimelinePointerUp(event) {
+    if (!isScrubbingTimeline) return;
+
+    isScrubbingTimeline = false;
+    event.currentTarget.releasePointerCapture(event.pointerId);
+  }
+
+  function handleTimelineKeydown(event) {
+    if (!videoUrl || isExporting || !duration) return;
+
+    const smallStep = event.shiftKey ? 1 : 0.1;
+    const largeStep = Math.max(duration / 20, 1);
+    let nextTime = currentTime;
+
+    if (event.key === "ArrowLeft") nextTime -= smallStep;
+    else if (event.key === "ArrowRight") nextTime += smallStep;
+    else if (event.key === "PageDown") nextTime -= largeStep;
+    else if (event.key === "PageUp") nextTime += largeStep;
+    else if (event.key === "Home") nextTime = 0;
+    else if (event.key === "End") nextTime = duration;
+    else return;
+
+    seekToTime(nextTime);
+    event.preventDefault();
+  }
+
+  function seekFromTimelinePointer(event) {
+    const rect = timelineElement.getBoundingClientRect();
+    const pointerProgress = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+    seekToTime(pointerProgress * duration);
+  }
+
+  function seekToTime(time) {
+    const nextTime = clamp(Number(time) || 0, 0, duration || 0);
     currentTime = nextTime;
     applyCropFromAnchors(nextTime);
+
     if (videoElement) {
       videoElement.currentTime = nextTime;
     }
@@ -651,18 +710,28 @@
       </button>
 
       <div class="timeline-wrap max-[760px]:col-span-4">
-        <input
-          class="w-full accent-app-accent"
-          type="range"
-          min="0"
-          max={duration || 0}
-          step="0.001"
-          value={currentTime}
-          disabled={!videoUrl || isExporting}
-          oninput={handleScrub}
-        />
+        <div
+          bind:this={timelineElement}
+          class="timeline-control"
+          class:timeline-disabled={!videoUrl || isExporting}
+          role="slider"
+          tabindex={videoUrl && !isExporting ? 0 : -1}
+          aria-label="Video timeline"
+          aria-valuemin="0"
+          aria-valuemax={duration || 0}
+          aria-valuenow={currentTime}
+          aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
+          onpointerdown={handleTimelinePointerDown}
+          onpointermove={handleTimelinePointerMove}
+          onpointerup={handleTimelinePointerUp}
+          onpointercancel={handleTimelinePointerUp}
+          onkeydown={handleTimelineKeydown}
+        >
+          <div class="timeline-rail" aria-hidden="true">
+            <div class="timeline-fill" style={timelineFillStyle}></div>
+          </div>
 
-        {#if videoUrl}
+          {#if videoUrl}
           <div class="anchor-track">
             {#each anchors as anchor}
               <button
@@ -676,7 +745,8 @@
               ></button>
             {/each}
           </div>
-        {/if}
+          {/if}
+        </div>
       </div>
     </div>
 
