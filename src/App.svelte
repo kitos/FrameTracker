@@ -659,7 +659,7 @@
     aria-label="Timeline controls"
   >
     <div
-      class="grid grid-cols-[38px_38px_38px_38px_minmax(0,1fr)] items-center gap-2 max-[760px]:grid-cols-[repeat(4,38px)]"
+      class="grid grid-cols-[38px_38px_38px_38px_minmax(0,1fr)] items-center gap-2 max-[760px]:grid-cols-[repeat(4,38px)_minmax(0,1fr)]"
     >
       <button
         class="control-button icon-button"
@@ -709,7 +709,7 @@
         <Download size={18} strokeWidth={2.2} aria-hidden="true" />
       </button>
 
-      <div class="timeline-wrap max-[760px]:col-span-4">
+      <div class="timeline-wrap max-[760px]:col-span-5">
         <div
           bind:this={timelineElement}
           class="timeline-control"
